@@ -306,6 +306,27 @@ h2.h2{color:#ffe29a;text-shadow:0 2px 8px #000c;font:700 21px Unbounded,system-u
 #app button.ticket.blue{background:linear-gradient(120deg,#1e57c9,#5b3cc4);color:#fff}
 textarea.gapin{font:500 16px/1.5 Inter,system-ui,sans-serif;resize:vertical;display:block}
 
+.mktime{position:sticky;top:8px;z-index:20;background:#0f1b33;color:#fff;border:2px solid #35e0a1;border-radius:14px;padding:10px;margin:0 0 12px;text-align:center;font-weight:700;font-size:18px;white-space:pre}
+.mktime.low{border-color:#ff5a6e;color:#ff8b98}
+button.mksel{background:linear-gradient(120deg,#2563eb,#38bdf8);color:#fff;border:2px solid #bfe3ff}
+.mkans{font-weight:700;color:#7ee2b0}
+.mktr{color:#ffd66b}
+.text.mkno{border-color:#ff5a6e}
+.mkparty{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 35%,#1e3a6e,#070b16 75%);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;text-align:center;padding:20px}
+.mkbox{width:100%;max-width:340px;position:relative;z-index:2}
+.mkbox svg{width:100%}
+.mkbox b{display:block;font-size:26px;color:#ffd66b;margin:16px 0 8px}
+.mkbox span{display:block;font-size:18px}
+.mkbox em{display:block;font-size:13px;opacity:.6;margin-top:22px}
+.mksun{fill:#ffb830;opacity:0;animation:mksun 1s 1.9s forwards}
+.mkpath{stroke-dasharray:1;stroke-dashoffset:1;animation:mkclimb 1.6s .2s ease-in-out forwards}
+.mkflag{transform:translateY(22px) scaleY(0);transform-origin:150px 64px;animation:mkflag .5s 1.8s cubic-bezier(.3,1.6,.5,1) forwards}
+.mkfall{position:absolute;top:-40px;font-style:normal;font-size:22px;animation:mkfall linear infinite}
+@keyframes mkclimb{to{stroke-dashoffset:0}}
+@keyframes mkflag{to{transform:none}}
+@keyframes mksun{to{opacity:.45}}
+@keyframes mkfall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mkfall{display:none}.mkpath,.mkflag,.mksun{animation-duration:.01s;animation-delay:0s}}
 </style>
 </head>
 <body>
@@ -379,6 +400,7 @@ function reportRec(type,i,score,total){
   else if(type==="c"){s="Reading Challenge: so‘z testi";t=RC[i][0]}
   else if(type==="id"||type==="rd"){s=FUNK[type].name;t=type==="rd"?RDALL:FSETS[i]}
   else if(type==="ll"){s="Life & Learning: so‘z testi";t=LLT[i]}
+  else if(type==="mk"){s="Mock Tests";t="TEST "+(i+1)}
   else if(type==="g"){const [a,b]=String(i).split("_");s="Grammar Master Tests";t=b==="all"?GTN[a]:GTN[a]+" ("+(b*25+1)+"–"+(b*25+25)+")"}
   else if(type==="e"){const [,k,sk,n]=String(i).match(/^(ielts|cefr)([LR])(\d+)/);s=EXN[k][0]+": "+SKN[sk][1];t="Test "+(Math.floor(n/testSize(k,sk))+1)+", Part "+(n%testSize(k,sk)+1)}
   else return;
@@ -506,28 +528,29 @@ function wipe(i){
  if(cloud)cloud.removeItem("try_"+i,()=>unit(i));else unit(i);
 }
 // Natijalar: har mavzu uchun [birinchi, eng yaxshi, jami]
-let res={w:{},r:{},x:{},v:{},y:{},m:{},c:{},g:{},e:{},ll:{},id:{},rd:{}};
+let res={w:{},r:{},x:{},v:{},y:{},m:{},c:{},g:{},e:{},ll:{},id:{},rd:{},mk:{}};
 function merge(v){
  try{const x=JSON.parse(v);for(const t in x)for(const k in x[t]){const a=res[t][k],b=x[t][k];res[t][k]=a?[a[0],Math.max(a[1],b[1]),b[2]]:b}}catch(e){}
 }
-try{merge(localStorage.getItem("res"));merge(localStorage.getItem("res2"));merge(localStorage.getItem("res3"));merge(localStorage.getItem("res4"));merge(localStorage.getItem("res5"));merge(localStorage.getItem("res6"));merge(localStorage.getItem("res7"));merge(localStorage.getItem("res8"))}catch(e){}
+try{merge(localStorage.getItem("res"));merge(localStorage.getItem("res2"));merge(localStorage.getItem("res3"));merge(localStorage.getItem("res4"));merge(localStorage.getItem("res5"));merge(localStorage.getItem("res6"));merge(localStorage.getItem("res7"));merge(localStorage.getItem("res8"));merge(localStorage.getItem("res9"))}catch(e){}
 const resReady=new Promise(done=>{
  if(!cloud)return done();
  setTimeout(done,2000);
  const get=k=>new Promise(ok=>cloud.getItem(k,(err,v)=>{if(v)merge(v);ok()}));
- Promise.all([get("res"),get("res2"),get("res3"),get("res4"),get("res5"),get("res6"),get("res7"),get("res8")]).then(done);
+ Promise.all([get("res"),get("res2"),get("res3"),get("res4"),get("res5"),get("res6"),get("res7"),get("res8"),get("res9")]).then(done);
 });
 async function record(type,i,score,total){
  if(admin)return;
  reportRec(type,i,score,total);
  await resReady;
  const o=res[type][i];res[type][i]=o?[o[0],Math.max(o[1],score),total]:[score,score,total];
- const [key,...parts]=type==="id"||type==="rd"?["res8",type]:type==="ll"?["res7","ll"]:type==="e"?["res6","e"]:type==="g"?["res5","g"]:type==="c"?["res4","c"]:type==="m"?["res3","m"]:"xv".includes(type)?["res2","x","v"]:["res","w","r"];
+ const [key,...parts]=type==="mk"?["res9","mk"]:type==="id"||type==="rd"?["res8",type]:type==="ll"?["res7","ll"]:type==="e"?["res6","e"]:type==="g"?["res5","g"]:type==="c"?["res4","c"]:type==="m"?["res3","m"]:"xv".includes(type)?["res2","x","v"]:["res","w","r"];
  const v=JSON.stringify(Object.fromEntries(parts.map(p=>[p,res[p]])));try{localStorage.setItem(key,v)}catch(e){}
  if(cloud)cloud.setItem(key,v);
 }
 // ===== Mavzular bo‘yicha o‘quvchilar reytingi =====
 const BOOKS=()=>[
+ ["📝","MOCK TESTS",["Mock Tests"],Array.from({length:100},(_,i)=>"TEST "+(i+1))],
  ["📘","English Grammar Master",["Grammar Tests","Grammatika: so‘z testi","Grammatika: reading"],UNITS.map(u=>u[0])],
  ["🏆","English Grammar Master Tests",["Grammar Master Tests"],GTN],
  ["🐙","WOWLANTIS",["WOWLANTIS: mashqlar","WOWLANTIS: so‘z testi"],WT],
@@ -1404,6 +1427,96 @@ function gtRun(i,n,wrong){
  }));
  const quit=btn("Chiqish",gtHome,"back");
 }
+// ===== MOCK TESTS (15 savol, 25 daqiqa) =====
+const MKMIN=25,MKSEC=[["Grammar",0,10],["Vocabulary",10,12],["Reading",12,15]];
+let mkClock=0;
+const mkGet=i=>{try{return JSON.parse(localStorage.getItem("mock"+i))}catch(e){return null}};
+const mkPut=(i,v)=>{try{v?localStorage.setItem("mock"+i,JSON.stringify(v)):localStorage.removeItem("mock"+i)}catch(e){}};
+async function mkEnter(){
+ screen("MOCK TESTS","Yuklanmoqda…");const mark=app.firstChild;
+ const [ok]=await Promise.all([need("mock.js?v=2"),resReady]);
+ if(mark!==app.firstChild)return;
+ if(ok&&window.MOCK)return mkHome();
+ screen("MOCK TESTS","Yuklanmadi. mock.js fayli index.html yoniga yuklanganini tekshiring.");btn("Orqaga",home,"back");
+}
+const MKALL=100,mkFree=i=>admin||!i||!!res.mk[i-1];
+function mkHome(){
+ clearInterval(mkClock);head2("📝","MOCK TESTS","100 ta test, birin-ketin ochiladi");
+ let cur=null;
+ for(let i=0;i<MKALL;i++){
+  const x=res.mk[i],ready=i<MOCK.length;
+  stepRow(i,"TEST "+(i+1),!ready?"Tez orada qo‘shiladi":mkGet(i)?"⏱ Boshlangan, davom eting":x?"Natija: "+x[1]+" / 15":"15 savol, 25 daqiqa",!!x,ready&&mkFree(i),()=>mkOpen(i));
+  if(!ready&&mkFree(i))app.lastChild.querySelector("small").textContent="Tez orada qo‘shiladi";
+  if(!cur&&!x&&ready&&mkFree(i))cur=app.lastChild;
+ }
+ btn("Orqaga",home,"back");scrollTo(0,0);
+ if(cur&&cur.offsetTop>innerHeight)cur.scrollIntoView({block:"center"});
+}
+// 12 tadan ko‘p to‘g‘ri: cho‘qqiga bayroq sanchiladi
+function mkParty(s){
+ const d=el("div","","mkparty",document.body),t={13:"Ajoyib natija!",14:"Zo‘r! Cho‘qqiga bir qadam qoldi",15:"CHO‘QQI SIZNIKI!"}[s];
+ d.innerHTML='<div class="mkbox"><svg viewBox="0 0 300 230" aria-hidden="true"><circle class="mksun" cx="150" cy="62" r="46"/><path d="M0 230L150 62L300 230Z" fill="#2b4a7e"/><path d="M150 62L118 98L136 92L150 108L164 92L182 98Z" fill="#fff"/><path class="mkpath" d="M52 230L118 190L100 168L166 130L138 108L150 66" fill="none" stroke="#ffd66b" stroke-width="4" stroke-linecap="round" pathLength="1"/><g class="mkflag"><path d="M150 64V18" stroke="#fff" stroke-width="4"/><path d="M152 18L194 30L152 44Z" fill="#ff5a6e"/></g></svg><b></b><span></span><em></em></div>';
+ d.querySelector("b").textContent=t;
+ d.querySelector("span").textContent=((tg?.initDataUnsafe?.user?.first_name||"Siz")+", 15 tadan "+s+" ta to‘g‘ri");
+ d.querySelector("em").textContent="Davom etish uchun bosing";
+ for(let k=0;k<36;k++){const c=el("i",["⭐","✨","🎉","🏔️","💛"][k%5],"mkfall",d);c.style.left=Math.random()*100+"%";c.style.animationDelay=(1.8+Math.random()*2.5)+"s";c.style.animationDuration=(2.5+Math.random()*2)+"s"}
+ setTimeout(()=>d.onclick=()=>d.remove(),900);
+ setTimeout(()=>{if(d.isConnected){fx("clap");tg?.HapticFeedback?.notificationOccurred("success")}},1900);
+}
+function mkOpen(i){
+ if(mkGet(i))return mkRun(i);
+ head2("⏱","TEST "+(i+1),"15 savol, 25 daqiqa");
+ el("div","Grammatika: 10 ta savol\nSo‘z: 2 ta savol\nMatn: 3 ta savol\n\nTo‘g‘ri javoblar test oxirida ko‘rinadi. Vaqt boshlangach, ilovadan chiqsangiz ham to‘xtamaydi.","text").style.whiteSpace="pre-line";
+ btn("Boshlash",()=>{mkPut(i,{end:Date.now()+MKMIN*60000,a:Array(15).fill(null),o:MOCK[i].q.map(()=>mix([1,2,3,4]))});mkRun(i)},"main");
+ btn("Orqaga",mkHome,"back");
+}
+function mkRun(i){
+ const m=MOCK[i],st=mkGet(i);
+ if(Date.now()>=st.end)return mkDone(i,st);
+ clearInterval(mkClock);screen("TEST "+(i+1));
+ const time=el("div","","mktime");
+ MKSEC.forEach(([name,from,to],k)=>{
+  taskHead("ABC"[k],name,(to-from)+" ta savol");
+  if(k===2){const t=el("div","","text");el("b",m.t,"",t);el("div",m.x,"",t)}
+  for(let n=from;n<to;n++){
+   el("div",(n+1)+". "+m.q[n][0],"text mkq");
+   const all=st.o[n].map(v=>btn(m.q[n][v],()=>{st.a[n]=v;mkPut(i,st);all.forEach((b,j)=>b.classList.toggle("mksel",st.o[n][j]===v));end.textContent="Testni tugatish";sure=false},st.a[n]===v?"mksel":""));
+  }
+ });
+ let sure=false;
+ const end=btn("Testni tugatish",()=>{
+  const left=st.a.filter(v=>!v).length;
+  if(left&&!sure){sure=true;end.textContent=left+" ta savol javobsiz. Baribir tugatish";return}
+  mkDone(i,st);
+ },"main");
+ btn("Ro‘yxatga qaytish (vaqt davom etadi)",mkHome,"back");
+ const tick=()=>{
+  if(!time.isConnected)return clearInterval(mkClock);
+  const s=Math.max(0,Math.ceil((st.end-Date.now())/1000));
+  time.textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+"   •   "+st.a.filter(v=>v).length+" / 15";
+  time.classList.toggle("low",s<=60);
+  if(!s)mkDone(i,st);
+ };
+ mkClock=setInterval(tick,500);tick();scrollTo(0,0);
+}
+function mkDone(i,st){
+ clearInterval(mkClock);const m=MOCK[i],ok=n=>st.a[n]===1,s=m.q.filter((_,n)=>ok(n)).length;
+ const late=Date.now()>=st.end;mkPut(i,null);record("mk",i,s,15);
+ // admin rejimida natija yozilmaydi, reyting uchun ham yuborilmaydi
+ if(s>12)mkParty(s);
+ head2(s>=12?"🏆":"💪",s+" / 15 to‘g‘ri","TEST "+(i+1)+(late?" · vaqt tugadi":""));bar(s/15);
+ el("div",MKSEC.map(([name,from,to])=>name+": "+m.q.slice(from,to).filter((_,n)=>ok(from+n)).length+" / "+(to-from)).join("\n"),"text").style.whiteSpace="pre-line";
+ taskHead("📋","Tahlil va tarjima","15 ta savol"+(s<15?", xatolar: "+(15-s):""));
+ m.q.forEach(([q,a,,,,why,tr],n)=>{
+  if(n===12){const c=el("div","","text");el("b",m.t,"",c);el("div",m.x,"",c);el("div","🇺🇿 "+m.ut,"mktr",c);el("div",m.u,"",c)}
+  const c=el("div","","text q "+(ok(n)?"mkok":"mkno"));el("div",(ok(n)?"✅ ":"❌ ")+(n+1)+". "+q,"",c);
+  if(!ok(n))el("div","Sizning javobingiz: "+(st.a[n]?m.q[n][st.a[n]]:"belgilanmagan"),"",c);
+  el("div","To‘g‘ri javob: "+a,"mkans",c);el("div","🇺🇿 "+tr,"mktr",c);el("div","💡 "+why,"",c);
+ });
+ btn("Qayta ishlash",()=>mkOpen(i),"main");
+ btn("Testlar ro‘yxati",()=>setTimeout(mkHome,150),"main");
+ if(s<=12)scrollTo(0,0);
+}
 // ===== IELTS va CEFR =====
 const EXN={ielts:["IELTS","🇬🇧"],cefr:["CEFR / Multilevel","🎓"]},SKN={L:["🎧","Listening"],R:["📖","Reading"],W:["✍️","Writing"],S:["🎤","Speaking"]};
 let exClock=0;
@@ -1632,6 +1745,7 @@ function home(){
  h2("🏆 Imtihonlar","","s-exam");
  ticket("red","🇬🇧","IELTS","Listening, Reading, Writing, Speaking","Kirish",()=>exHome("ielts"));app.lastChild.classList.add("ex-uk");
  ticket("blue","🎓","CEFR / Multilevel","Listening, Reading, Writing, Speaking","Kirish",()=>exHome("cefr"));app.lastChild.classList.add("ex-cap");
+ ticket("gold","📝","MOCK TESTS","100 ta test, 15 savoldan","Kirish",mkEnter);
  h2("📖 Kitob javoni","Kitobni tanlang va oching","s-books");
  const shelf=el("div","","shelf");
  const done=Math.min(open,UNITS.length);
