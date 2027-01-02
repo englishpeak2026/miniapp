@@ -1434,7 +1434,7 @@ const mkGet=i=>{try{return JSON.parse(localStorage.getItem("mock"+i))}catch(e){r
 const mkPut=(i,v)=>{try{v?localStorage.setItem("mock"+i,JSON.stringify(v)):localStorage.removeItem("mock"+i)}catch(e){}};
 async function mkEnter(){
  screen("MOCK TESTS","Yuklanmoqda…");const mark=app.firstChild;
- const [ok]=await Promise.all([need("mock.js?v=2"),resReady]);
+ const [ok]=await Promise.all([need("mock.js?v=3"),resReady]);
  if(mark!==app.firstChild)return;
  if(ok&&window.MOCK)return mkHome();
  screen("MOCK TESTS","Yuklanmadi. mock.js fayli index.html yoniga yuklanganini tekshiring.");btn("Orqaga",home,"back");
@@ -1466,7 +1466,7 @@ function mkParty(s){
 function mkOpen(i){
  if(mkGet(i))return mkRun(i);
  head2("⏱","TEST "+(i+1),"15 savol, 25 daqiqa");
- el("div","Grammatika: 10 ta savol\nSo‘z: 2 ta savol\nMatn: 3 ta savol\n\nTo‘g‘ri javoblar test oxirida ko‘rinadi. Vaqt boshlangach, ilovadan chiqsangiz ham to‘xtamaydi.","text").style.whiteSpace="pre-line";
+ el("div","To‘g‘ri javoblar test oxirida ko‘rinadi. Vaqt boshlangach, ilovadan chiqsangiz ham to‘xtamaydi.","text").style.whiteSpace="pre-line";
  btn("Boshlash",()=>{mkPut(i,{end:Date.now()+MKMIN*60000,a:Array(15).fill(null),o:MOCK[i].q.map(()=>mix([1,2,3,4]))});mkRun(i)},"main");
  btn("Orqaga",mkHome,"back");
 }
@@ -1476,7 +1476,7 @@ function mkRun(i){
  clearInterval(mkClock);screen("TEST "+(i+1));
  const time=el("div","","mktime");
  MKSEC.forEach(([name,from,to],k)=>{
-  taskHead("ABC"[k],name,(to-from)+" ta savol");
+  taskHead("ABC"[k],name);
   if(k===2){const t=el("div","","text");el("b",m.t,"",t);el("div",m.x,"",t)}
   for(let n=from;n<to;n++){
    el("div",(n+1)+". "+m.q[n][0],"text mkq");
