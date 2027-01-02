@@ -1466,7 +1466,7 @@ function mkParty(s){
 function mkOpen(i){
  if(mkGet(i))return mkRun(i);
  head2("⏱","TEST "+(i+1),"15 savol, 25 daqiqa");
- el("div","To‘g‘ri javoblar test oxirida ko‘rinadi. Vaqt boshlangach, ilovadan chiqsangiz ham to‘xtamaydi.","text").style.whiteSpace="pre-line";
+ el("div","📝 Testda 15 ta savol bor.\n⏱ Test uchun 25 daqiqa vaqt beriladi.\n▶️ “Boshlash” tugmasini bosgach, vaqt yura boshlaydi. Ilovadan chiqsangiz ham to‘xtamaydi.\n⏰ Vaqt tugasa, test o‘zi yakunlanadi, belgilanmagan savollar xato hisoblanadi.\n✅ To‘g‘ri javoblar, tarjima va tahlil test oxirida chiqadi.\n🔓 Testni tugatsangiz, keyingisi ochiladi.","text").style.whiteSpace="pre-line";
  btn("Boshlash",()=>{mkPut(i,{end:Date.now()+MKMIN*60000,a:Array(15).fill(null),o:MOCK[i].q.map(()=>mix([1,2,3,4]))});mkRun(i)},"main");
  btn("Orqaga",mkHome,"back");
 }
@@ -1476,7 +1476,7 @@ function mkRun(i){
  clearInterval(mkClock);screen("TEST "+(i+1));
  const time=el("div","","mktime");
  MKSEC.forEach(([name,from,to],k)=>{
-  taskHead("ABC"[k],name);
+  
   if(k===2){const t=el("div","","text");el("b",m.t,"",t);el("div",m.x,"",t)}
   for(let n=from;n<to;n++){
    el("div",(n+1)+". "+m.q[n][0],"text mkq");
@@ -1505,7 +1505,6 @@ function mkDone(i,st){
  // admin rejimida natija yozilmaydi, reyting uchun ham yuborilmaydi
  if(s>12)mkParty(s);
  head2(s>=12?"🏆":"💪",s+" / 15 to‘g‘ri","TEST "+(i+1)+(late?" · vaqt tugadi":""));bar(s/15);
- el("div",MKSEC.map(([name,from,to])=>name+": "+m.q.slice(from,to).filter((_,n)=>ok(from+n)).length+" / "+(to-from)).join("\n"),"text").style.whiteSpace="pre-line";
  taskHead("📋","Tahlil va tarjima","15 ta savol"+(s<15?", xatolar: "+(15-s):""));
  m.q.forEach(([q,a,,,,why,tr],n)=>{
   if(n===12){const c=el("div","","text");el("b",m.t,"",c);el("div",m.x,"",c);el("div","🇺🇿 "+m.ut,"mktr",c);el("div",m.u,"",c)}
